@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Expense Tracker</title>
+    <script src="script.js" defer></script>
 </head>
 <body>
     <header>
@@ -20,24 +21,33 @@
             <h1>STUDENT EXPENSE TRACKER</h1>
             <p>Welcome to the Student Expense Tracker! This application helps students manage their expenses effectively.</p>
         </section>
-        <section class="add-expense">
-            <h2>Add New Expense</h2>
-            <form>
-                <label for="expense-name">Expense Name:</label>
-                <input type="text" id="expense-name" name="expense-name" required>
-                <label for="expense-amount">Amount:</label>
-                <input type="number" id="expense-amount" name="expense-amount" step="0.01" required>
-                <button type="submit">Add Expense</button>
-            </form>
+        <section class="add-expense" id="toogle-expense">
+            <div>
+                <h2>Add New Expense</h2>
+                <form>
+                    <label for="expense-name">Expense Name:</label>
+                    <input type="text" id="expense-name" name="expense-name" required>
+                    <label for="expense-amount">Amount:</label>
+                    <input type="number" id="expense-amount" name="expense-amount" step="0.01" required>
+                    
+                    <label for="expense-date">Date</label>
+                    <input type="date" id="expense-date" name="expense-date">
+                    <br>
+                    <button type="submit" id="add-expense-button">Add Expense</button>
+                </form>
+            </div>
         </section>
-        <section class="add-income">
+        <section class="add-income" id="toggle-income">
             <h2>Add New Income</h2>
             <form>
                 <label for="income-name">Income Source:</label>
                 <input type="text" id="income-name" name="income-name" required>
                 <label for="income-amount">Amount:</label>
                 <input type="number" id="income-amount" name="income-amount" step="0.01" required>
-                <button type="submit">Add Income</button>
+                <label for="income-date">Date</label>
+                <input type="date" id="income-date" name="income-date">
+                <br>
+                <button type="submit" id="add-income-button">Add Income</button>
             </form>
         </section>
     </main>
