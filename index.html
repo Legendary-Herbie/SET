@@ -4,11 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Expense Tracker</title>
+    <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
 <body>
     <header>
         <nav>
+            <h2>Student Expense Tracker</h2>
             <ul>
                 <li><a href="index.html">Home</a></li>
                 <li><a href="expenses.html">Expenses</a></li>
@@ -16,39 +18,51 @@
             </ul>
         </nav>
     </header>
+
     <main>
         <section class="hero">
             <h1>STUDENT EXPENSE TRACKER</h1>
             <p>Welcome to the Student Expense Tracker! This application helps students manage their expenses effectively.</p>
         </section>
-        <section class="add-expense" id="toogle-expense">
-            <div>
+
+        <section class="transaction-forms">
+            <article class="add-expense" id="toggle-expense">
                 <h2>Add New Expense</h2>
                 <form>
-                    <label for="expense-name">Expense Name:</label>
-                    <input type="text" id="expense-name" name="expense-name" required>
-                    <label for="expense-amount">Amount:</label>
-                    <input type="number" id="expense-amount" name="expense-amount" step="0.01" required>
-                    
-                    <label for="expense-date">Date</label>
-                    <input type="date" id="expense-date" name="expense-date">
-                    <br>
+                    <div>
+                        <label for="expense-name">Expense Name:</label>
+                        <input type="text" id="expense-name" name="expense-name" required>
+                    </div>
+                    <div>
+                        <label for="expense-amount">Amount:</label>
+                        <input type="number" id="expense-amount" name="expense-amount" step="0.01" min="0.01" required>
+                    </div>
+                    <div>
+                        <label for="expense-date">Date:</label>
+                        <input type="date" id="expense-date" name="expense-date">
+                    </div>
                     <button type="submit" id="add-expense-button">Add Expense</button>
                 </form>
-            </div>
-        </section>
-        <section class="add-income" id="toggle-income">
-            <h2>Add New Income</h2>
-            <form>
-                <label for="income-name">Income Source:</label>
-                <input type="text" id="income-name" name="income-name" required>
-                <label for="income-amount">Amount:</label>
-                <input type="number" id="income-amount" name="income-amount" step="0.01" required>
-                <label for="income-date">Date</label>
-                <input type="date" id="income-date" name="income-date">
-                <br>
-                <button type="submit" id="add-income-button">Add Income</button>
-            </form>
+            </article>
+
+            <article class="add-income" id="toggle-income">
+                <h2>Add New Income</h2>
+                <form>
+                    <div>
+                        <label for="income-name">Income Source:</label>
+                        <input type="text" id="income-name" name="income-name" required>
+                    </div>
+                    <div>
+                        <label for="income-amount">Amount:</label>
+                        <input type="number" id="income-amount" name="income-amount" step="0.01" min="0.01" required>
+                    </div>
+                    <div>
+                        <label for="income-date">Date:</label>
+                        <input type="date" id="income-date" name="income-date">
+                    </div>
+                    <button type="submit" id="add-income-button">Add Income</button>
+                </form>
+            </article>
         </section>
     </main>
 </body>

@@ -1,7 +1,7 @@
 function toggleForm() {
     document.addEventListener('click', function(event) {
         if (event.target && event.target.id === 'toggle-form') {
-            const expenseForm = document.getElementById('toogle-expense');
+            const expenseForm = document.getElementById('toggle-expense');
             const incomeForm = document.getElementById('toggle-income');
 
             if (expenseForm) {
