@@ -14,10 +14,9 @@ const TRANSACTION_CATEGORIES = {
         'Job',
         'Allowance',
         'Scholarship',
-        'Grant',
         'Financial Aid',
         'Gift',
-        'Business'.
+        'Business',
         'Other'
     ]
 };
