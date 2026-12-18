@@ -22,6 +22,61 @@
     <main>
         <section class="transaction-history">
             <h1>Transaction History</h1>
+            <div class="transaction-filters">
+                <div>
+                    <label for="filter-search">Search</label>
+                    <input type="search" id="filter-search" placeholder="Description, category, or date">
+                </div>
+                <div>
+                    <label for="filter-type">Type</label>
+                    <select id="filter-type">
+                        <option value="">All types</option>
+                        <option value="income">Income</option>
+                        <option value="expense">Expense</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="filter-category">Category</label>
+                    <select id="filter-category">
+                        <option value="">All categories</option>
+                    </select>
+                </div>
+            </div>
+
+            <section id="edit-transaction" class="edit-transaction" aria-labelledby="edit-heading" hidden>
+                <h2 id="edit-heading">Edit transaction</h2>
+                <form id="edit-transaction-form">
+                    <input type="hidden" id="edit-index">
+                    <div class="edit-fields">
+                        <div>
+                            <label for="edit-type">Type</label>
+                            <select id="edit-type" required>
+                                <option value="expense">Expense</option>
+                                <option value="income">Income</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="edit-description">Description</label>
+                            <input type="text" id="edit-description" required>
+                        </div>
+                        <div>
+                            <label for="edit-amount">Amount</label>
+                            <input type="number" id="edit-amount" min="0.01" step="0.01" required>
+                        </div>
+                        <div>
+                            <label for="edit-category">Category</label>
+                            <select id="edit-category" required></select>
+                        </div>
+                        <div>
+                            <label for="edit-date">Date</label>
+                            <input type="date" id="edit-date" required>
+                        </div>
+                    </div>
+                    <button type="submit">Save changes</button>
+                    <button type="button" class="secondary-button" id="cancel-edit">Cancel</button>
+                </form>
+            </section>
+
             <table>
                 <thead>
                     <tr>
@@ -30,11 +85,12 @@
                         <th scope="col">Amount</th>
                         <th scope="col">Category</th>
                         <th scope="col">Date</th>
+                        <th scope="col">Actions</th>
                     </tr>
                 </thead>
                 <tbody id="transaction-list">
                     <tr>
-                        <td colspan="5">No transactions yet.</td>
+                        <td colspan="6">No transactions yet.</td>
                     </tr>
                 </tbody>
             </table>

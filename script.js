@@ -1,3 +1,27 @@
+const TRANSACTION_CATEGORIES = {
+    expense: [
+        'Housing',
+        'Food',
+        'Transportation',
+        'Tuition & Fees',
+        'Books & Supplies',
+        'Health & Personal Care',
+        'Entertainment',
+        'Clothing',
+        'Other'
+    ],
+    income: [
+        'Job',
+        'Allowance',
+        'Scholarship',
+        'Grant',
+        'Financial Aid',
+        'Gift',
+        'Business'.
+        'Other'
+    ]
+};
+
 function toggleForm() {
     const expenseButton = document.getElementById('show-expense-form');
     const incomeButton = document.getElementById('show-income-form');
@@ -38,6 +62,41 @@ function setDefaultDates() {
             dateInput.value = getTodayDate();
         }
     });
+}
+
+function initializeCategorySelects() {
+    ['expense', 'income'].forEach(function(type) {
+        const categorySelect = document.getElementById(type + '-category');
+        if (categorySelect) {
+            populateCategorySelect(categorySelect, type);
+        }
+    });
+}
+
+function populateCategorySelect(select, type, selectedValue) {
+    select.replaceChildren();
+
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Choose a category';
+    select.appendChild(placeholder);
+
+    const categories = TRANSACTION_CATEGORIES[type] || [];
+    categories.forEach(function(category) {
+        const option = document.createElement('option');
+        option.value = category;
+        option.textContent = category;
+        select.appendChild(option);
+    });
+
+    if (selectedValue && !categories.includes(selectedValue)) {
+        const option = document.createElement('option');
+        option.value = selectedValue;
+        option.textContent = selectedValue;
+        select.appendChild(option);
+    }
+
+    select.value = selectedValue || '';
 }
 
 function addIncome() {
@@ -131,28 +190,57 @@ function renderTransactions() {
     }
 
     const transactions = getTransactions();
+    const searchTerm = (document.getElementById('filter-search') || {}).value || '';
+    const typeFilter = (document.getElementById('filter-type') || {}).value || '';
+    const categoryFilter = (document.getElementById('filter-category') || {}).value || '';
+    const normalizedSearch = searchTerm.trim().toLowerCase();
     transactionList.replaceChildren();
-    if (transactions.length === 0) {
-        const row = transactionList.insertRow();
-        const cell = row.insertCell();
-        cell.colSpan = 5;
-        cell.textContent = 'No transactions yet.';
-        return;
-    }
+    let visibleCount = 0;
+    transactions.forEach(function(transaction, index) {
+        if (!transaction || typeof transaction !== 'object') {
+            return;
+        }
 
-    transactions.forEach(function(transaction) {
+        const description = String(transaction.description || transaction.name || '');
+        const category = String(transaction.category || 'Uncategorized');
+        const date = String(transaction.date || '');
+        const type = String(transaction.type || '');
+        const searchableText = [description, category, date, type].join(' ').toLowerCase();
+        if ((typeFilter && type !== typeFilter) ||
+            (categoryFilter && category !== categoryFilter) ||
+            (normalizedSearch && !searchableText.includes(normalizedSearch))) {
+            return;
+        }
+
         const row = transactionList.insertRow();
         const amount = Number(transaction.amount);
         [
-            transaction.type || '',
-            transaction.description || transaction.name || '',
+            type,
+            description,
             Number.isFinite(amount) ? amount.toFixed(2) : '',
-            transaction.category || '',
-            transaction.date || ''
+            category,
+            date
         ].forEach(function(value) {
             row.insertCell().textContent = value;
         });
+
+        const actionsCell = row.insertCell();
+        const editButton = document.createElement('button');
+        editButton.type = 'button';
+        editButton.textContent = 'Edit';
+        editButton.setAttribute('data-edit-index', String(index));
+        actionsCell.appendChild(editButton);
+        visibleCount += 1;
     });
+
+    if (visibleCount === 0) {
+        const row = transactionList.insertRow();
+        const cell = row.insertCell();
+        cell.colSpan = 6;
+        cell.textContent = transactions.length === 0
+            ? 'No transactions yet.'
+            : 'No transactions match these filters.';
+    }
 }
 
 function getTransactions() {
@@ -166,11 +254,124 @@ function getTransactions() {
         transactions = [];
     }
 
-    transactions = transactions.filter(function(transaction) {
-        return transaction && typeof transaction === 'object';
+    return transactions;
+}
+
+function setupTransactionHistory() {
+    const transactionList = document.getElementById('transaction-list');
+    const searchFilter = document.getElementById('filter-search');
+    const typeFilter = document.getElementById('filter-type');
+    const categoryFilter = document.getElementById('filter-category');
+    const editPanel = document.getElementById('edit-transaction');
+    const editForm = document.getElementById('edit-transaction-form');
+    const editType = document.getElementById('edit-type');
+    const editCategory = document.getElementById('edit-category');
+
+    if (!transactionList || !searchFilter || !typeFilter || !categoryFilter ||
+        !editPanel || !editForm || !editType || !editCategory) {
+        return;
+    }
+
+    populateCategoryFilter();
+    searchFilter.addEventListener('input', renderTransactions);
+    typeFilter.addEventListener('change', renderTransactions);
+    categoryFilter.addEventListener('change', renderTransactions);
+
+    transactionList.addEventListener('click', function(event) {
+        const editButton = event.target.closest('[data-edit-index]');
+        if (editButton) {
+            openTransactionEditor(Number(editButton.getAttribute('data-edit-index')));
+        }
     });
 
-    return transactions;
+    editType.addEventListener('change', function() {
+        populateCategorySelect(editCategory, editType.value);
+    });
+
+    editForm.addEventListener('submit', saveTransactionChanges);
+    document.getElementById('cancel-edit').addEventListener('click', function() {
+        editPanel.hidden = true;
+    });
+    renderTransactions();
+}
+
+function populateCategoryFilter() {
+    const categoryFilter = document.getElementById('filter-category');
+    if (!categoryFilter) {
+        return;
+    }
+
+    const selectedCategory = categoryFilter.value;
+    const categories = new Set();
+    getTransactions().forEach(function(transaction) {
+        if (transaction && typeof transaction === 'object') {
+            categories.add(String(transaction.category || 'Uncategorized'));
+        }
+    });
+
+    categoryFilter.replaceChildren();
+    const allCategories = document.createElement('option');
+    allCategories.value = '';
+    allCategories.textContent = 'All categories';
+    categoryFilter.appendChild(allCategories);
+
+    Array.from(categories).sort().forEach(function(category) {
+        const option = document.createElement('option');
+        option.value = category;
+        option.textContent = category;
+        categoryFilter.appendChild(option);
+    });
+    categoryFilter.value = categories.has(selectedCategory) ? selectedCategory : '';
+}
+
+function openTransactionEditor(index) {
+    const transaction = getTransactions()[index];
+    if (!transaction || typeof transaction !== 'object') {
+        return;
+    }
+
+    document.getElementById('edit-index').value = String(index);
+    document.getElementById('edit-type').value = transaction.type === 'income' ? 'income' : 'expense';
+    document.getElementById('edit-description').value = transaction.description || transaction.name || '';
+    document.getElementById('edit-amount').value = transaction.amount;
+    document.getElementById('edit-date').value = transaction.date || getTodayDate();
+
+    const editType = document.getElementById('edit-type').value;
+    const editCategory = document.getElementById('edit-category');
+    populateCategorySelect(editCategory, editType, transaction.category || '');
+    document.getElementById('edit-transaction').hidden = false;
+    document.getElementById('edit-description').focus();
+}
+
+function saveTransactionChanges(event) {
+    event.preventDefault();
+
+    const index = Number(document.getElementById('edit-index').value);
+    const transactions = getTransactions();
+    const transaction = transactions[index];
+    const type = document.getElementById('edit-type').value;
+    const description = document.getElementById('edit-description').value.trim();
+    const amount = Number(document.getElementById('edit-amount').value);
+    const category = document.getElementById('edit-category').value;
+    const date = document.getElementById('edit-date').value;
+
+    if (!Number.isInteger(index) || !transaction || typeof transaction !== 'object' ||
+        !description || !Number.isFinite(amount) || amount <= 0 || !category || !date) {
+        return;
+    }
+
+    transactions[index] = Object.assign({}, transaction, {
+        type: type,
+        name: description,
+        description: description,
+        amount: amount,
+        category: category,
+        date: date
+    });
+    localStorage.setItem('transactions', JSON.stringify(transactions));
+    document.getElementById('edit-transaction').hidden = true;
+    populateCategoryFilter();
+    renderTransactions();
 }
 
 function renderAnalytics() {
@@ -180,7 +381,9 @@ function renderAnalytics() {
         return;
     }
 
-    const transactions = getTransactions().map(function(transaction) {
+    const transactions = getTransactions().filter(function(transaction) {
+        return transaction && typeof transaction === 'object';
+    }).map(function(transaction) {
         return {
             type: transaction.type,
             amount: Number(transaction.amount),
@@ -324,7 +527,8 @@ function createBarItem(label, amount, maxAmount, type, accessibleLabel) {
 
 toggleForm();
 setDefaultDates();
+initializeCategorySelects();
 addIncome();
 addExpense();
-renderTransactions();
+setupTransactionHistory();
 renderAnalytics();
