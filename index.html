@@ -25,7 +25,12 @@
             <p>Welcome to the Student Expense Tracker! This application helps students manage their expenses effectively.</p>
         </section>
 
-        <section class="transaction-forms">
+        <section class="transaction-entry" aria-label="Add a transaction">
+            <div class="form-switch" role="group" aria-label="Choose transaction type">
+                <button type="button" id="show-expense-form" aria-pressed="true">Add expense</button>
+                <button type="button" id="show-income-form" aria-pressed="false">Add income</button>
+            </div>
+
             <article class="add-expense" id="toggle-expense">
                 <h2>Add New Expense</h2>
                 <form>
@@ -49,7 +54,7 @@
                 </form>
             </article>
 
-            <article class="add-income" id="toggle-income">
+            <article class="add-income" id="toggle-income" hidden>
                 <h2>Add New Income</h2>
                 <form>
                     <div>

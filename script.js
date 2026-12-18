@@ -1,16 +1,25 @@
 function toggleForm() {
-    document.addEventListener('click', function(event) {
-        if (event.target && event.target.id === 'toggle-form') {
-            const expenseForm = document.getElementById('toggle-expense');
-            const incomeForm = document.getElementById('toggle-income');
+    const expenseButton = document.getElementById('show-expense-form');
+    const incomeButton = document.getElementById('show-income-form');
+    const expenseForm = document.getElementById('toggle-expense');
+    const incomeForm = document.getElementById('toggle-income');
 
-            if (expenseForm) {
-                expenseForm.hidden = !expenseForm.hidden;
-            }
-            if (incomeForm) {
-                incomeForm.hidden = !incomeForm.hidden;
-            }
-        }
+    if (!expenseButton || !incomeButton || !expenseForm || !incomeForm) {
+        return;
+    }
+
+    expenseButton.addEventListener('click', function() {
+        expenseForm.hidden = false;
+        incomeForm.hidden = true;
+        expenseButton.setAttribute('aria-pressed', 'true');
+        incomeButton.setAttribute('aria-pressed', 'false');
+    });
+
+    incomeButton.addEventListener('click', function() {
+        expenseForm.hidden = true;
+        incomeForm.hidden = false;
+        expenseButton.setAttribute('aria-pressed', 'false');
+        incomeButton.setAttribute('aria-pressed', 'true');
     });
 }
 
@@ -104,20 +113,7 @@ function renderTransactions() {
         return;
     }
 
-    let transactions = [];
-    try {
-        const savedTransactions = JSON.parse(localStorage.getItem('transactions') || '[]');
-        if (Array.isArray(savedTransactions)) {
-            transactions = savedTransactions;
-        }
-    } catch (error) {
-        transactions = [];
-    }
-
-    transactions = transactions.filter(function(transaction) {
-        return transaction && typeof transaction === 'object';
-    });
-
+    const transactions = getTransactions();
     transactionList.replaceChildren();
     if (transactions.length === 0) {
         const row = transactionList.insertRow();
@@ -142,7 +138,188 @@ function renderTransactions() {
     });
 }
 
+function getTransactions() {
+    let transactions = [];
+    try {
+        const savedTransactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+        if (Array.isArray(savedTransactions)) {
+            transactions = savedTransactions;
+        }
+    } catch (error) {
+        transactions = [];
+    }
+
+    transactions = transactions.filter(function(transaction) {
+        return transaction && typeof transaction === 'object';
+    });
+
+    return transactions;
+}
+
+function renderAnalytics() {
+    const monthlyChart = document.getElementById('monthly-chart');
+    const categoryChart = document.getElementById('category-chart');
+    if (!monthlyChart || !categoryChart) {
+        return;
+    }
+
+    const transactions = getTransactions().map(function(transaction) {
+        return {
+            type: transaction.type,
+            amount: Number(transaction.amount),
+            category: String(transaction.category || 'Uncategorized').trim() || 'Uncategorized',
+            date: String(transaction.date || '')
+        };
+    }).filter(function(transaction) {
+        return (transaction.type === 'income' || transaction.type === 'expense') &&
+            Number.isFinite(transaction.amount) && transaction.amount > 0;
+    });
+
+    let totalIncome = 0;
+    let totalExpenses = 0;
+    const monthlyTotals = Object.create(null);
+    const categoryTotals = Object.create(null);
+
+    transactions.forEach(function(transaction) {
+        const isIncome = transaction.type === 'income';
+        const dateMatch = /^(\d{4})-(\d{2})-\d{2}$/.exec(transaction.date);
+        const monthNumber = dateMatch ? Number(dateMatch[2]) : 0;
+        const month = monthNumber >= 1 && monthNumber <= 12
+            ? dateMatch[1] + '-' + dateMatch[2]
+            : 'undated';
+
+        if (!monthlyTotals[month]) {
+            monthlyTotals[month] = { income: 0, expense: 0 };
+        }
+        monthlyTotals[month][transaction.type] += transaction.amount;
+
+        if (isIncome) {
+            totalIncome += transaction.amount;
+        } else {
+            totalExpenses += transaction.amount;
+            categoryTotals[transaction.category] = (categoryTotals[transaction.category] || 0) +
+                transaction.amount;
+        }
+    });
+
+    const balance = totalIncome - totalExpenses;
+    document.getElementById('total-income').textContent = totalIncome.toFixed(2);
+    document.getElementById('total-expenses').textContent = totalExpenses.toFixed(2);
+    const balanceElement = document.getElementById('balance');
+    balanceElement.textContent = balance.toFixed(2);
+    balanceElement.classList.toggle('negative', balance < 0);
+
+    renderMonthlyChart(monthlyChart, monthlyTotals);
+    renderCategoryChart(categoryChart, categoryTotals);
+}
+
+function renderMonthlyChart(container, monthlyTotals) {
+    container.replaceChildren();
+    const months = Object.keys(monthlyTotals).sort(function(a, b) {
+        if (a === 'undated') {
+            return 1;
+        }
+        if (b === 'undated') {
+            return -1;
+        }
+        return a.localeCompare(b);
+    });
+
+    if (months.length === 0) {
+        container.textContent = 'No transaction data yet.';
+        return;
+    }
+
+    const maxAmount = Math.max.apply(null, months.map(function(month) {
+        return Math.max(monthlyTotals[month].income, monthlyTotals[month].expense);
+    }));
+
+    months.forEach(function(month) {
+        const label = month === 'undated'
+            ? 'Undated'
+            : new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1)
+                .toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+        const row = document.createElement('div');
+        row.className = 'chart-row';
+        const monthLabel = document.createElement('h3');
+        monthLabel.className = 'chart-label';
+        monthLabel.textContent = label;
+        row.appendChild(monthLabel);
+
+        ['income', 'expense'].forEach(function(type) {
+            const amount = monthlyTotals[month][type];
+            const item = createBarItem(
+                type === 'income' ? 'Income' : 'Expenses',
+                amount,
+                maxAmount,
+                type,
+                label + ' ' + type
+            );
+            row.appendChild(item);
+        });
+        container.appendChild(row);
+    });
+}
+
+function renderCategoryChart(container, categoryTotals) {
+    container.replaceChildren();
+    const categories = Object.keys(categoryTotals).sort(function(a, b) {
+        return categoryTotals[b] - categoryTotals[a];
+    });
+
+    if (categories.length === 0) {
+        container.textContent = 'No expense data yet.';
+        return;
+    }
+
+    const maxAmount = Math.max.apply(null, categories.map(function(category) {
+        return categoryTotals[category];
+    }));
+
+    categories.forEach(function(category) {
+        container.appendChild(createBarItem(
+            category,
+            categoryTotals[category],
+            maxAmount,
+            'expense',
+            category + ' expenses'
+        ));
+    });
+}
+
+function createBarItem(label, amount, maxAmount, type, accessibleLabel) {
+    const item = document.createElement('div');
+    item.className = 'bar-item';
+
+    const title = document.createElement('span');
+    title.className = 'bar-title';
+    title.textContent = label;
+    item.appendChild(title);
+
+    const track = document.createElement('div');
+    track.className = 'bar-track';
+    track.setAttribute('role', 'meter');
+    track.setAttribute('aria-label', accessibleLabel);
+    track.setAttribute('aria-valuemin', '0');
+    track.setAttribute('aria-valuemax', '100');
+    const percentage = maxAmount > 0 ? amount / maxAmount * 100 : 0;
+    track.setAttribute('aria-valuenow', String(Math.round(percentage)));
+
+    const fill = document.createElement('div');
+    fill.className = 'bar-fill ' + type;
+    fill.style.width = percentage + '%';
+    track.appendChild(fill);
+    item.appendChild(track);
+
+    const value = document.createElement('span');
+    value.className = 'bar-value';
+    value.textContent = amount.toFixed(2);
+    item.appendChild(value);
+    return item;
+}
+
 toggleForm();
 addIncome();
 addExpense();
 renderTransactions();
+renderAnalytics();

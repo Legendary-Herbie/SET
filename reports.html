@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Expense Tracker | Reports</title>
     <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
 </head>
 <body>
     <header>
@@ -17,6 +18,46 @@
             </ul>
         </nav>
     </header>
-    
+    <main>
+        <section class="analytics">
+            <h1>Analytics</h1>
+            <p class="section-intro">A summary of your saved income and expenses.</p>
+
+            <div class="summary-cards">
+                <article class="summary-card">
+                    <h2>Total income</h2>
+                    <p id="total-income" class="summary-value">0.00</p>
+                </article>
+                <article class="summary-card">
+                    <h2>Total expenses</h2>
+                    <p id="total-expenses" class="summary-value">0.00</p>
+                </article>
+                <article class="summary-card">
+                    <h2>Balance</h2>
+                    <p id="balance" class="summary-value">0.00</p>
+                </article>
+            </div>
+
+            <div class="analytics-grid">
+                <section class="analytics-card" aria-labelledby="monthly-heading">
+                    <h2 id="monthly-heading">Income and expenses by month</h2>
+                    <div class="chart-legend" aria-label="Chart legend">
+                        <span><i class="legend-swatch income"></i>Income</span>
+                        <span><i class="legend-swatch expense"></i>Expenses</span>
+                    </div>
+                    <div id="monthly-chart" class="bar-chart" aria-live="polite">
+                        <p>No transaction data yet.</p>
+                    </div>
+                </section>
+
+                <section class="analytics-card" aria-labelledby="category-heading">
+                    <h2 id="category-heading">Expenses by category</h2>
+                    <div id="category-chart" class="bar-chart" aria-live="polite">
+                        <p>No expense data yet.</p>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
 </body>
 </html>
