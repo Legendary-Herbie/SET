@@ -90,6 +90,22 @@ main > section > h1 {
     color: #fff;
 }
 
+.transaction-entry article:not([hidden]) {
+    animation: form-slide-in 220ms ease-out;
+}
+
+@keyframes form-slide-in {
+    from {
+        opacity: 0;
+        transform: translateX(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
 .add-expense,
 .add-income,
 .transaction-history,
@@ -310,5 +326,11 @@ tbody tr:last-child td {
 
     table {
         min-width: 560px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .transaction-entry article:not([hidden]) {
+        animation: none;
     }
 }

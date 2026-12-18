@@ -23,6 +23,23 @@ function toggleForm() {
     });
 }
 
+function getTodayDate() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return year + '-' + month + '-' + day;
+}
+
+function setDefaultDates() {
+    ['expense-date', 'income-date'].forEach(function(id) {
+        const dateInput = document.getElementById(id);
+        if (dateInput && !dateInput.value) {
+            dateInput.value = getTodayDate();
+        }
+    });
+}
+
 function addIncome() {
     document.addEventListener('click', function(event) {
         if (event.target && event.target.id === 'add-income-button') {
@@ -103,7 +120,7 @@ function addTransaction(type) {
         categoryInput.value = '';
     }
     if (dateInput) {
-        dateInput.value = '';
+        dateInput.value = getTodayDate();
     }
 }
 
@@ -182,16 +199,13 @@ function renderAnalytics() {
 
     transactions.forEach(function(transaction) {
         const isIncome = transaction.type === 'income';
-        const dateMatch = /^(\d{4})-(\d{2})-\d{2}$/.exec(transaction.date);
-        const monthNumber = dateMatch ? Number(dateMatch[2]) : 0;
-        const month = monthNumber >= 1 && monthNumber <= 12
-            ? dateMatch[1] + '-' + dateMatch[2]
-            : 'undated';
-
-        if (!monthlyTotals[month]) {
-            monthlyTotals[month] = { income: 0, expense: 0 };
+        if (/^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(transaction.date)) {
+            const month = transaction.date.slice(0, 7);
+            if (!monthlyTotals[month]) {
+                monthlyTotals[month] = { income: 0, expense: 0 };
+            }
+            monthlyTotals[month][transaction.type] += transaction.amount;
         }
-        monthlyTotals[month][transaction.type] += transaction.amount;
 
         if (isIncome) {
             totalIncome += transaction.amount;
@@ -215,15 +229,7 @@ function renderAnalytics() {
 
 function renderMonthlyChart(container, monthlyTotals) {
     container.replaceChildren();
-    const months = Object.keys(monthlyTotals).sort(function(a, b) {
-        if (a === 'undated') {
-            return 1;
-        }
-        if (b === 'undated') {
-            return -1;
-        }
-        return a.localeCompare(b);
-    });
+    const months = Object.keys(monthlyTotals).sort();
 
     if (months.length === 0) {
         container.textContent = 'No transaction data yet.';
@@ -235,10 +241,8 @@ function renderMonthlyChart(container, monthlyTotals) {
     }));
 
     months.forEach(function(month) {
-        const label = month === 'undated'
-            ? 'Undated'
-            : new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1)
-                .toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+        const label = new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1)
+            .toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
         const row = document.createElement('div');
         row.className = 'chart-row';
         const monthLabel = document.createElement('h3');
@@ -319,6 +323,7 @@ function createBarItem(label, amount, maxAmount, type, accessibleLabel) {
 }
 
 toggleForm();
+setDefaultDates();
 addIncome();
 addExpense();
 renderTransactions();
