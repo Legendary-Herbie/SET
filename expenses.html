@@ -4,10 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Expense Tracker | Expenses</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
 </head>
 <body>
     <header>
         <nav>
+            <h2>Student Expense Tracker</h2>
             <ul>
                 <li><a href="index.html">Home</a></li>
                 <li><a href="expenses.html">Expenses</a></li>
@@ -16,13 +19,26 @@
         </nav>
     </header>
 
-    <section>
-        <div>
+    <main>
+        <section>
             <h1>Transaction History</h1>
-        </div>
-        <div>
-            
-        </div>
-    </section>
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Type</th>
+                        <th scope="col">Description</th>
+                        <th scope="col">Amount</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Date</th>
+                    </tr>
+                </thead>
+                <tbody id="transaction-list">
+                    <tr>
+                        <td colspan="5">No transactions yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
 </body>
 </html>

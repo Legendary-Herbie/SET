@@ -50,23 +50,22 @@ function addExpense() {
 
 function addTransaction(type) {
     const isIncome = type === 'income';
-    const nameInput = document.getElementById(isIncome ? 'income-name' : 'expense-name') ||
-        document.getElementById(isIncome ? 'income-input' : 'expense-input');
+    const descriptionInput = document.getElementById(isIncome ? 'income-description' : 'expense-description') ||
+        document.getElementById(isIncome ? 'income-name' : 'expense-name');
     const amountInput = document.getElementById(isIncome ? 'income-amount' : 'expense-amount') ||
         document.getElementById(isIncome ? 'income-input' : 'expense-input');
+    const categoryInput = document.getElementById(isIncome ? 'income-category' : 'expense-category');
     const dateInput = document.getElementById(isIncome ? 'income-date' : 'expense-date');
 
-    if (!nameInput || !amountInput) {
+    if (!descriptionInput || !amountInput) {
         return;
     }
 
-    const nameInputValue = nameInput.value.trim();
-    const name = nameInput.id === (isIncome ? 'income-name' : 'expense-name')
-        ? nameInputValue
-        : (isIncome ? 'Income' : 'Expense');
+    const description = descriptionInput.value.trim();
+    const category = categoryInput ? categoryInput.value.trim() : '';
     const amount = parseFloat(amountInput.value);
 
-    if (!name || !Number.isFinite(amount) || amount <= 0) {
+    if (!description || !Number.isFinite(amount) || amount <= 0) {
         return;
     }
 
@@ -81,19 +80,69 @@ function addTransaction(type) {
     }
     transactions.push({
         type: type,
-        name: name,
+        name: description,
+        description: description,
+        category: category,
         amount: amount,
         date: dateInput ? dateInput.value : ''
     });
     localStorage.setItem('transactions', JSON.stringify(transactions));
 
-    nameInput.value = '';
+    descriptionInput.value = '';
     amountInput.value = '';
+    if (categoryInput) {
+        categoryInput.value = '';
+    }
     if (dateInput) {
         dateInput.value = '';
     }
 }
 
+function renderTransactions() {
+    const transactionList = document.getElementById('transaction-list');
+    if (!transactionList) {
+        return;
+    }
+
+    let transactions = [];
+    try {
+        const savedTransactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+        if (Array.isArray(savedTransactions)) {
+            transactions = savedTransactions;
+        }
+    } catch (error) {
+        transactions = [];
+    }
+
+    transactions = transactions.filter(function(transaction) {
+        return transaction && typeof transaction === 'object';
+    });
+
+    transactionList.replaceChildren();
+    if (transactions.length === 0) {
+        const row = transactionList.insertRow();
+        const cell = row.insertCell();
+        cell.colSpan = 5;
+        cell.textContent = 'No transactions yet.';
+        return;
+    }
+
+    transactions.forEach(function(transaction) {
+        const row = transactionList.insertRow();
+        const amount = Number(transaction.amount);
+        [
+            transaction.type || '',
+            transaction.description || transaction.name || '',
+            Number.isFinite(amount) ? amount.toFixed(2) : '',
+            transaction.category || '',
+            transaction.date || ''
+        ].forEach(function(value) {
+            row.insertCell().textContent = value;
+        });
+    });
+}
+
 toggleForm();
 addIncome();
 addExpense();
+renderTransactions();
